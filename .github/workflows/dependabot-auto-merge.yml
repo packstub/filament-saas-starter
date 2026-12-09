@@ -1,5 +1,10 @@
 name: dependabot-auto-merge
-on: pull_request_target
+
+# Turns on auto-merge for a Dependabot pull request with a minor or patch update; the ruleset on main still waits
+# for `Tests passed`. It runs on `pull_request`, not `pull_request_target`: GitHub now refuses
+# `pull_request_target` on public repositories by default, and a Dependabot `pull_request` run gets the write
+# permissions asked for below.
+on: pull_request
 
 permissions:
   pull-requests: write
@@ -8,7 +13,7 @@ permissions:
 jobs:
   dependabot:
     runs-on: ubuntu-latest
-    if: ${{ github.actor == 'dependabot[bot]' }}
+    if: ${{ github.event.pull_request.user.login == 'dependabot[bot]' && github.actor == 'dependabot[bot]' }}
     steps:
 
       - name: Dependabot metadata
